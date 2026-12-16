@@ -48,11 +48,12 @@ func TestVMCPToolSearchThroughEmbeddedMMMCP(t *testing.T) {
 
 	defer handler.Close()
 
+	const service = "Inventory"
 	cfg := obotmcp.MMMCPConfig(obotmcp.ServerConfig{
 		Runtime:    types.RuntimeVMCP,
 		ToolSearch: true,
 		Components: []obotmcp.ComponentServer{{
-			DisplayName: "component",
+			DisplayName: service,
 			URL:         upstream.URL,
 		}},
 	}, nil)
@@ -74,12 +75,19 @@ func TestVMCPToolSearchThroughEmbeddedMMMCP(t *testing.T) {
 		t.Fatalf("listed tools = %#v, error = %v", listed, err)
 	}
 
+	if instructions := session.InitializeResult().Instructions; !strings.Contains(instructions, service) {
+		t.Errorf("vMCP instructions omit %q: %q", service, instructions)
+	}
+
 	listedNames := map[string]bool{}
 	for _, tool := range listed.Tools {
 		listedNames[tool.Name] = true
+		if tool.Name == toolsearch.SearchToolName && !strings.Contains(tool.Description, service) {
+			t.Errorf("%s description omits %q: %q", tool.Name, service, tool.Description)
+		}
 	}
 
-	if !listedNames["search_tools"] || !listedNames["call_tool"] {
+	if !listedNames[toolsearch.SearchToolName] || !listedNames[toolsearch.CallToolName] {
 		t.Fatalf("unexpected search-mode tools: %v", listedNames)
 	}
 

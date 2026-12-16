@@ -408,3 +408,5 @@ require (
 	sigs.k8s.io/randfill v1.0.0 // indirect
 	sigs.k8s.io/structured-merge-diff/v6 v6.4.1 // indirect
 )
+
+replace github.com/obot-platform/mmmcp v0.2.3-0.20261208010224-f2e7dbd6cb3f => github.com/bss/mmmcp v0.2.3-0.20261216065815-5064637359ee
